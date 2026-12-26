@@ -25,6 +25,9 @@ Thumbs.db
 coverage/
 
 # Generated runtime copies (source of truth lives in docs/)
+public/methodology-overview.md
+public/og-image.svg
+public/og-image.png
 public/presets.json
 public/presets-subscription.json
 public/methodology.md

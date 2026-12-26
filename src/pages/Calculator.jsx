@@ -776,23 +776,21 @@ export default function Calculator() {
   const periodUnitCur = periodUnit(period)
 
   return (
-    <section>
+    <section className="workspace">
       <header className="mb-6 print:mb-3">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Calculator</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Retention &amp; LTV calculator</h1>
           <span className="hidden text-xs text-fg-faint print:inline">
             Snapshot · {new Date().toLocaleDateString()}
             {presetLabel ? ` · ${presetLabel}` : ''}
           </span>
         </div>
         <p className="mt-1 text-sm text-fg-dim print:hidden">
-          Power-law fit of retention curve, then ARPU × Σ R(t) for LTV. Funnel
-          conversions cascade the cohort to the active pool; one model for
-          DAU and subscription presets.
+          Estimate lifetime revenue and payback from retention data. Start with a preset or enter your own cohort.
         </p>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[360px,minmax(0,1fr)] print:block">
+      <div className="grid gap-6 lg:grid-cols-[360px,minmax(0,1fr)] print:block">
         <aside className="min-w-0 space-y-5 rounded-lg border border-line bg-bg-elev/40 p-4 print:hidden">
           {bundleError && (
             <div className="rounded border border-red-900/50 bg-red-950/40 p-2 text-xs text-red-300">
@@ -1047,7 +1045,7 @@ export default function Calculator() {
 
           {allValid && fit && ltvData && fitSeries && cascade && (
             <>
-              <div className="flex items-center justify-end gap-2 print:hidden">
+              <div className="tool-actions flex flex-wrap items-center gap-2 print:hidden">
                 <button
                   type="button"
                   onClick={handlePinBaseline}
@@ -1057,7 +1055,7 @@ export default function Calculator() {
                       : 'border-line-strong bg-bg-subtle text-fg-muted hover:border-accent/50 hover:text-accent-fg'
                   }`}
                 >
-                  {baseline ? '× Clear baseline' : '📌 Pin as baseline'}
+                  {baseline ? '× Clear baseline' : 'Pin as baseline'}
                 </button>
                 <button
                   type="button"

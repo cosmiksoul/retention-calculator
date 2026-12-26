@@ -37,11 +37,13 @@
       // light-theme reload. Reads localStorage first, then prefers-color-scheme.
       (function () {
         try {
-          var saved = localStorage.getItem('rcl_theme')
+          var course = new URLSearchParams(location.search).get('course') === 'analytics-101'
+          if (course) document.documentElement.lang = 'ru'
+          var saved = localStorage.getItem(course ? 'a101-theme' : 'rcl_theme')
           var theme =
             saved === 'light' || saved === 'dark'
               ? saved
-              : window.matchMedia('(prefers-color-scheme: light)').matches
+              : course || window.matchMedia('(prefers-color-scheme: light)').matches
               ? 'light'
               : 'dark'
           document.documentElement.setAttribute('data-theme', theme)

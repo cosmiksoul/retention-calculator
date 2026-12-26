@@ -1,12 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Routes, Route, NavLink, Link } from 'react-router-dom'
-import Calculator from './pages/Calculator.jsx'
+const query = new URLSearchParams(location.search)
+const course = query.get('course') === 'analytics-101'
+query.delete('course')
+const Lab = lazy(() => import('./course/Lab.jsx'))
+const Calculator = lazy(() => import('./pages/Calculator.jsx'))
 
 // Markdown stack (~50 KB gzip) only loads when the user opens /methodology.
 const Methodology = lazy(() => import('./pages/Methodology.jsx'))
 
 const REPO_URL = 'https://github.com/cosmiksoul/retention-calculator'
-const THEME_KEY = 'rcl_theme'
+const THEME_KEY = course ? 'a101-theme' : 'rcl_theme'
 
 // Reads the theme attribute index.html's bootstrap script wrote so the React
 // state matches what the page is already rendering — avoids a flicker on
@@ -27,6 +31,13 @@ function useTheme() {
       // private mode etc. — ignore
     }
   }, [theme])
+  useEffect(() => {
+    const sync = e => {
+      if (e.key === THEME_KEY && ['light', 'dark'].includes(e.newValue)) setTheme(e.newValue)
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
   return [theme, setTheme]
 }
 
@@ -61,50 +72,50 @@ function usePrintLightTheme(currentTheme) {
 
 function ThemeToggle({ theme, onToggle }) {
   const isDark = theme === 'dark'
+  const label = course ? (isDark ? 'Светлая тема' : 'Тёмная тема')
+    : (isDark ? 'Switch to light theme' : 'Switch to dark theme')
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={isDark ? 'Light theme' : 'Dark theme'}
-      className="inline-flex h-7 w-7 items-center justify-center rounded border border-line text-sm text-fg-dim transition-colors hover:border-accent/60 hover:text-accent-fg focus:border-accent/60 focus:text-accent-fg focus:outline-none"
-    >
-      {isDark ? '☀' : '🌙'}
+    <button type="button" className="theme-toggle" onClick={onToggle} title={label} aria-label={label}>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {isDark ? <>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+        </> : <path d="M20.7 14.6A9 9 0 0 1 9.4 3.3a9 9 0 1 0 11.3 11.3Z" />}
+      </svg>
     </button>
   )
 }
 
-function navClass({ isActive }) {
-  const base = 'text-sm transition-colors'
-  return isActive
-    ? `${base} text-accent-fg`
-    : `${base} text-fg-dim hover:text-fg`
-}
-
 function Header({ theme, onToggleTheme }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-bg-elev/80 backdrop-blur print:hidden">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-        <NavLink to="/" className="font-semibold tracking-tight text-fg-strong">
-          Retention &amp; LTV Calculator
-        </NavLink>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
-          <NavLink to="/" end className={navClass}>
-            Calculator
-          </NavLink>
-          <NavLink to="/methodology" className={navClass}>
-            Methodology
-          </NavLink>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-fg-dim transition-colors hover:text-fg"
-          >
-            GitHub ↗
+    <header className="tool-header print:hidden">
+      <div>
+        {course ? <>
+          <a className="tool-name" href="/analytics-101/">
+            <img width="34" height="32" src="/analytics-101/design/logo.svg" alt="" />
+            Аналитика 101
           </a>
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-        </nav>
+          <a className="lab-index-link" href={'/analytics-101/ltv.html?' + query}>
+            <span>Практика · </span>Калькулятор LTV
+          </a>
+        </> : <>
+          <NavLink to="/" className="tool-name">
+            <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#3353eb" />
+              <path d="M7 8Q10 25 29 26" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" />
+              <circle cx="15" cy="20.7" r="3.3" fill="#ff8156" stroke="#3353eb" />
+              <path d="M16 9h11m-5.5 5.5L27 9" stroke="#9bd1ff" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Retention &amp; LTV
+          </NavLink>
+          <nav aria-label="Calculator navigation">
+            <NavLink to="/" end>Calculator</NavLink>
+            <NavLink to="/methodology">Methodology</NavLink>
+            <a href="/analytics-101/ltv.html" target="_blank" rel="noopener" title="Practice in Russian">Practice (RU) ↗</a>
+          </nav>
+          <a className="repo-link" href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </>}
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
     </header>
   )
@@ -139,6 +150,14 @@ export default function App() {
   usePrintLightTheme(theme)
   const toggleTheme = () =>
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  if (course) {
+    return <div className="font-sans" lang="ru">
+      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <Suspense fallback={<p className="p-8">Загружаем задание…</p>}>
+        <Lab />
+      </Suspense>
+    </div>
+  }
   return (
     <HashRouter>
       <div className="flex min-h-screen flex-col font-sans">

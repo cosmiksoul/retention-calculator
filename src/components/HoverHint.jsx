@@ -4,10 +4,20 @@
 //
 // Why DIY (not Radix/Floating UI): the tooltip is purely informational, has
 // no exotic placement requirements, and a third-party tooltip stack would
-// add ~15 KB gzip for very little marginal value. The CSS-only approach
-// here uses :hover and :focus-within on a positioned wrapper — it is
+// add ~15 KB gzip for very little marginal value. The tooltip
+// uses :hover and :focus-within, with a viewport adjustment on open. It is
 // keyboard-accessible (tab to icon, popover appears) and works on touch
 // (tap focuses, tap-elsewhere blurs).
+
+function positionHint(e) {
+  const hint = e.currentTarget.querySelector('[role=tooltip]')
+  // Reset the previous correction before measuring the requested alignment.
+  hint.style.translate = ''
+  const rect = hint.getBoundingClientRect()
+  const dx = Math.min(document.documentElement.clientWidth - 12 - rect.right, Math.max(12 - rect.left, 0))
+  const dy = rect.top < 90 ? rect.height + e.currentTarget.offsetHeight + 12 : 0
+  hint.style.translate = dx + 'px ' + dy + 'px'
+}
 
 /**
  * @param {{
@@ -34,7 +44,7 @@ export default function HoverHint({
       : 'left-1/2 -translate-x-1/2'
 
   return (
-    <span className="group relative inline-flex align-baseline print:hidden">
+    <span onFocus={positionHint} onMouseEnter={positionHint} className="group relative inline-flex align-baseline print:hidden">
       <button
         type="button"
         aria-label={label}
@@ -47,7 +57,7 @@ export default function HoverHint({
         // whitespace-normal explicitly resets in case the trigger sits inside
         // a `whitespace-nowrap` ancestor (KPI card titles do this to keep
         // labels on one line).
-        className={`pointer-events-none invisible absolute bottom-full z-30 mb-1.5 ${widthCls} ${positionCls} whitespace-normal break-words rounded border border-line-strong bg-bg-elev px-3 py-2 text-[11px] font-normal normal-case leading-snug tracking-normal text-fg-muted opacity-0 shadow-lg shadow-black/40 transition-opacity duration-100 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}
+        className={`pointer-events-none hidden group-hover:block group-focus-within:block absolute bottom-full z-30 mb-1.5 ${widthCls} ${positionCls} whitespace-normal break-words rounded border border-line-strong bg-bg-elev px-3 py-2 text-[11px] font-normal normal-case leading-snug tracking-normal text-fg-muted opacity-0 shadow-lg shadow-black/40 transition-opacity duration-100 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}
       >
         {children}
       </span>

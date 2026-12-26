@@ -33,7 +33,7 @@ export default {
           strong: fromVar('--c-line-strong'),
           soft: fromVar('--c-line-soft'),
         },
-        // Accent (cyan family)
+        // Accent
         accent: {
           DEFAULT: fromVar('--c-accent'),
           fg: fromVar('--c-accent-fg'),
@@ -42,7 +42,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Onest Variable', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },

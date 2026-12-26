@@ -160,6 +160,7 @@ export default function PayingBaseKPI({
           }
         />
         <KpiCard
+          highlight
           label="LTV per paid"
           value={fmtUsd(ltvPerPaid)}
           hint={`at ${abbr}${horizon}`}

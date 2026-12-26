@@ -154,6 +154,7 @@ export default function AcquisitionKPI({
           }
         />
         <KpiCard
+          highlight
           label="LTV per acquired"
           value={fmtUsd(ltvPerAcquired)}
           hint={`at ${abbr}${horizon}`}

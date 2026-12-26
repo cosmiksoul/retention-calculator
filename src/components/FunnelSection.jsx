@@ -128,7 +128,7 @@ export default function FunnelSection({ funnel, onChange, defaultOpen }) {
             <div className="space-y-1.5">
               {rows.map((r, i) => (
                 <div key={r.id}>
-                  <div className="flex items-center gap-1.5">
+                  <div className="funnel-step flex items-center gap-1.5">
                     <span className="w-4 shrink-0 text-xs uppercase tracking-wide text-fg-faint">
                       {i + 1}
                     </span>

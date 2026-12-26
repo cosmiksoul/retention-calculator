@@ -12,6 +12,7 @@ import HoverHint from './HoverHint.jsx'
  *   hint?: React.ReactNode,
  *   tooltip?: React.ReactNode,
  *   tooltipAlign?: 'left' | 'center' | 'right',
+ *   highlight?: boolean,
  *   tone?: string,
  *   delta?: { text: string, tone: string } | null,
  * }} props
@@ -22,12 +23,13 @@ export default function KpiCard({
   hint,
   tooltip,
   tooltipAlign = 'left',
+  highlight = false,
   tone = 'text-fg-strong',
   delta,
 }) {
   return (
-    <div className="rounded-lg border border-line bg-bg-elev/50 px-4 py-3">
-      <div className="flex items-center whitespace-nowrap text-xs uppercase tracking-wide text-fg-faint">
+    <div data-highlight={highlight} className="kpi-tile min-w-0 rounded-lg bg-bg-subtle px-3 py-3">
+      <div className="flex items-center text-xs font-medium text-fg-dim">
         <span>{label}</span>
         {tooltip && <HoverHint align={tooltipAlign}>{tooltip}</HoverHint>}
       </div>
